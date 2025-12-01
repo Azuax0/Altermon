@@ -1,0 +1,151 @@
+{
+  "player": {
+    "name": "Davy",
+    "gender": "Femme",
+    "team": [
+      {
+        "name": "Reactix",
+        "type": "FEU",
+        "level": 5,
+        "maxHp": 34,
+        "hpPerLevel": 7,
+        "currentHp": 34,
+        "speed": 20,
+        "attacks": [
+          {
+            "name": "Ember Code",
+            "type": "FEU",
+            "power": 12,
+            "accuracy": 95
+          },
+          {
+            "name": "Stack Blaze",
+            "type": "FEU",
+            "power": 18,
+            "accuracy": 90
+          },
+          {
+            "name": "Render Roar",
+            "type": "FEU",
+            "power": 16,
+            "accuracy": 85
+          }
+        ],
+        "totalExperience": 125
+      }
+    ],
+    "starter": {
+      "name": "Reactix",
+      "type": "FEU",
+      "level": 5,
+      "maxHp": 34,
+      "hpPerLevel": 7,
+      "currentHp": 34,
+      "speed": 20,
+      "attacks": [
+        {
+          "name": "Ember Code",
+          "type": "FEU",
+          "power": 12,
+          "accuracy": 95
+        },
+        {
+          "name": "Stack Blaze",
+          "type": "FEU",
+          "power": 18,
+          "accuracy": 90
+        },
+        {
+          "name": "Render Roar",
+          "type": "FEU",
+          "power": 16,
+          "accuracy": 85
+        }
+      ],
+      "totalExperience": 125
+    },
+    "tileX": 26,
+    "tileY": 27,
+    "currentMap": "/maps/Epitown.json",
+    "starterKitGiven": true,
+    "lastHealMap": "/maps/MaisonJoueur.json",
+    "lastHealX": 4,
+    "lastHealY": 8,
+    "rivalIntroDone": true,
+    "x": 416,
+    "y": 432
+  },
+  "pnjs": [
+    {
+      "name": "Prof.Antoine",
+      "aggressive": false
+    },
+    {
+      "name": "Matteo",
+      "aggressive": false
+    },
+    {
+      "name": "Matteo",
+      "aggressive": false
+    },
+    {
+      "name": "Maman",
+      "aggressive": false
+    },
+    {
+      "name": "Boss.Antoine",
+      "aggressive": true
+    },
+    {
+      "name": "Tonny le Pusher",
+      "aggressive": true
+    },
+    {
+      "name": "Max l\u0027Intégrateur",
+      "aggressive": true
+    },
+    {
+      "name": "Rudy MergeMaster",
+      "aggressive": true
+    },
+    {
+      "name": "Gauthier Rebase",
+      "aggressive": true
+    },
+    {
+      "name": "Benoit Fork",
+      "aggressive": true
+    },
+    {
+      "name": "Nico Squash",
+      "aggressive": true
+    },
+    {
+      "name": "Tristan GitFlow",
+      "aggressive": true
+    },
+    {
+      "name": "Linus",
+      "aggressive": true
+    },
+    {
+      "name": "Marchand Léo",
+      "aggressive": false
+    }
+  ],
+  "bag": [
+    {
+      "id": "gitball",
+      "quantity": 5
+    },
+    {
+      "id": "cafe",
+      "quantity": 2
+    }
+  ],
+  "storage": [],
+  "lastHealMap": "/maps/MaisonJoueur.json",
+  "lastHealX": 4,
+  "lastHealY": 8,
+  "savedAt": 1763937596874
+}

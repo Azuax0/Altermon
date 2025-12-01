@@ -1,0 +1,53 @@
+@startuml
+title Diagramme de classes (simplifié)
+
+class AlterMonCreature {
+  -name : String
+  -type : Type
+  -level : int
+  -maxHp : int
+  -currentHp : int
+  +addExperience()
+  +attackDetailed()
+}
+
+class Attack {
+  -name : String
+  -type : Type
+  -power : int
+  -accuracy : int
+}
+
+class Player {
+  -team : List<AlterMonCreature>
+  -bag  : List<Item>
+  +addAlterMon()
+  +addItem()
+}
+
+interface Item {
+  +use(target: AlterMonCreature)
+}
+class Potion implements Item
+class CaptureDevice implements Item
+
+class BattleEngine {
+  -playerMon : AlterMonCreature
+  -enemyMon  : AlterMonCreature
+  +handleAction()
+  +useItem()
+}
+
+class BattleUI
+class OverworldScene
+
+AlterMonCreature "1..*" --> Attack : utilise
+Player "1" --> "0..*" AlterMonCreature : possède
+Player "1" --> "0..*" Item : possède
+BattleEngine --> AlterMonCreature : référence
+BattleEngine --> Item : consomme
+BattleUI --> BattleEngine
+OverworldScene --> Player
+OverworldScene --> BattleScene
+
+@enduml

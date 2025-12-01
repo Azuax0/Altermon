@@ -1,0 +1,41 @@
+@startuml
+title Diagramme d'architecture (simplifié)
+
+package "UI" {
+  class MainMenu
+  class OverworldScene
+  class BattleUI
+}
+
+package "Logic" {
+  class BattleEngine
+  class EncounterSystem
+  class TeleportConfig
+}
+
+package "Domain" {
+  class Player
+  class AlterMonCreature
+  class Attack
+  interface Item
+}
+
+package "Infra" {
+  class SaveSystem
+  class InputManager
+  class MapLoader
+}
+
+MainMenu --> OverworldScene
+OverworldScene --> BattleUI
+OverworldScene --> EncounterSystem
+OverworldScene --> TeleportConfig
+BattleUI --> BattleEngine
+BattleEngine --> Player
+BattleEngine --> AlterMonCreature
+EncounterSystem --> AlterMonCreature
+SaveSystem --> Player
+MapLoader --> TeleportConfig
+InputManager --> OverworldScene
+
+@enduml

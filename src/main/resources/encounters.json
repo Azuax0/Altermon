@@ -1,0 +1,40 @@
+{
+  "CAVE": {
+    "minLevel": 2,
+    "maxLevel": 5,
+    "3496": [
+      { "class": "Reactix", "weight": 25 },
+      { "class": "WaterFlow", "weight": 25 },
+      { "class": "Dockeroots", "weight": 25 },
+      { "class": "RatusMaximus", "weight": 25 }
+    ]
+  },
+
+  "RouteDuGit": {
+    "minLevel": 6,
+    "maxLevel": 12,
+    "2944": [
+      { "class": "RatusMaximus", "weight": 18 },
+      { "class": "Angularis", "weight": 16 },
+      { "class": "Helmwake", "weight": 16 },
+      { "class": "Denozap", "weight": 14 },
+      { "class": "Googlor", "weight": 1 },
+      { "class": "Langmind", "weight": 12 },
+      { "class": "Rustspark", "weight": 12 },
+      { "class": "Scriptlet", "weight": 10 },
+      { "class": "Shellcat", "weight": 10 },
+      { "class": "Sproutify", "weight": 10 },
+      { "class": "Sveltorch", "weight": 10 },
+      { "class": "Terraformoss", "weight": 10 },
+      { "class": "Vueflare", "weight": 10 },
+      { "class": "Leafletor", "weight": 8 },
+      { "class": "Pixelbyte", "weight": 8 },
+      { "class": "Tensorion", "weight": 8 },
+      { "class": "Istiojet", "weight": 8 },
+      { "class": "Kubesplash", "weight": 6 },
+      { "class": "Amazor", "weight": 1 },
+      { "class": "Pytorchic", "weight": 6 },
+      { "class": "Microphion", "weight": 1 }
+    ]
+  }
+}

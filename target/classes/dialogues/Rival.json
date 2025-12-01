@@ -1,0 +1,14 @@
+  {
+    "name": "Matteo",
+    "map": "/maps/Epitown.json",
+    "x": 13,
+    "y": 35,
+    "dialogues": ["Alors tu as choisi quel Altermon? \nAhahah tu n'as aucune chance !\n Brrrûûp"],
+    "sprite": "/images/pnj/matteo_right_0.png",
+    "aggressive": true,
+    "aggroZone": { "x": 14, "y": 35, "w": 4, "h": 1 },
+
+    "team": [
+      { "name": "Reactix", "type": "FEU", "level": 10, "maxHp": 50 }
+    ]
+  }

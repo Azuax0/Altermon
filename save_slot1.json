@@ -1,0 +1,151 @@
+{
+  "player": {
+    "name": "Azuax",
+    "gender": "Homme",
+    "team": [
+      {
+        "name": "Reactix",
+        "type": "FEU",
+        "level": 6,
+        "maxHp": 41,
+        "hpPerLevel": 7,
+        "currentHp": 41,
+        "speed": 20,
+        "attacks": [
+          {
+            "name": "Ember Code",
+            "type": "FEU",
+            "power": 12,
+            "accuracy": 95
+          },
+          {
+            "name": "Stack Blaze",
+            "type": "FEU",
+            "power": 18,
+            "accuracy": 90
+          },
+          {
+            "name": "Render Roar",
+            "type": "FEU",
+            "power": 16,
+            "accuracy": 85
+          }
+        ],
+        "totalExperience": 257
+      }
+    ],
+    "starter": {
+      "name": "Reactix",
+      "type": "FEU",
+      "level": 6,
+      "maxHp": 41,
+      "hpPerLevel": 7,
+      "currentHp": 41,
+      "speed": 20,
+      "attacks": [
+        {
+          "name": "Ember Code",
+          "type": "FEU",
+          "power": 12,
+          "accuracy": 95
+        },
+        {
+          "name": "Stack Blaze",
+          "type": "FEU",
+          "power": 18,
+          "accuracy": 90
+        },
+        {
+          "name": "Render Roar",
+          "type": "FEU",
+          "power": 16,
+          "accuracy": 85
+        }
+      ],
+      "totalExperience": 257
+    },
+    "tileX": 2,
+    "tileY": 2,
+    "currentMap": "/maps/CentreSoins.json",
+    "starterKitGiven": true,
+    "lastHealMap": "/maps/CentreSoins.json",
+    "lastHealX": 2,
+    "lastHealY": 2,
+    "rivalIntroDone": true,
+    "x": 32,
+    "y": 32
+  },
+  "pnjs": [
+    {
+      "name": "Prof.Antoine",
+      "aggressive": false
+    },
+    {
+      "name": "Matteo",
+      "aggressive": false
+    },
+    {
+      "name": "Matteo",
+      "aggressive": false
+    },
+    {
+      "name": "Maman",
+      "aggressive": false
+    },
+    {
+      "name": "Boss.Antoine",
+      "aggressive": true
+    },
+    {
+      "name": "Tonny le Pusher",
+      "aggressive": true
+    },
+    {
+      "name": "Max l\u0027Intégrateur",
+      "aggressive": true
+    },
+    {
+      "name": "Rudy MergeMaster",
+      "aggressive": true
+    },
+    {
+      "name": "Gauthier Rebase",
+      "aggressive": true
+    },
+    {
+      "name": "Benoit Fork",
+      "aggressive": true
+    },
+    {
+      "name": "Nico Squash",
+      "aggressive": true
+    },
+    {
+      "name": "Tristan GitFlow",
+      "aggressive": true
+    },
+    {
+      "name": "Linus",
+      "aggressive": true
+    },
+    {
+      "name": "Marchand Léo",
+      "aggressive": false
+    }
+  ],
+  "bag": [
+    {
+      "id": "gitball",
+      "quantity": 99
+    },
+    {
+      "id": "cafe",
+      "quantity": 100
+    }
+  ],
+  "storage": [],
+  "lastHealMap": "/maps/CentreSoins.json",
+  "lastHealX": 2,
+  "lastHealY": 2,
+  "savedAt": 1763973390384
+}

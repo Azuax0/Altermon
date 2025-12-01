@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Maman",
+    "map": "/maps/MaisonJoueur.json",
+    "x": 4,
+    "y": 6,
+    "sprite": "/images/pnj/mum_down_0.png",
+    "dialogues": [
+      "Tu es réveillé ? Va voir le Pr. Antoine dans son laboratoire pour choisir ton premier Altermon !",
+      "Il t'attend au labo, ne traîne pas."
+    ]
+  }
+]

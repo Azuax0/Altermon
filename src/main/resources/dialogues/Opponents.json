@@ -1,0 +1,153 @@
+[
+  {
+    "name": "Boss.Antoine",
+    "map": "/maps/AHRheine.json",
+    "x": 6,
+    "y": 3,
+    "dialogues": ["Hé Mattéo !", "Prépare toi à retourner sur les bancs de France Chomage !"],
+    "sprite": "/images/pnj/pr_antoine.png",
+    "aggressive": true,
+
+    "aggroZone": { "x": 6, "y": 4, "w": 1, "h": 3 },
+
+    "team": [
+      { "name": "Amazor", "type": "LEGENDAIRE", "level": 50, "maxHp": 500 }
+    ]
+  },
+  {
+    "name": "Tonny le Pusher",
+    "map": "/maps/RouteDuGit.json",
+    "x": 12,
+    "y": 18,
+    "dialogues": [
+      "Git pull ?",
+      "Non, git duel !",
+      "Allez, teste ta branche !"
+    ],
+    "sprite": "/images/pnj/water_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 12, "y": 19, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Nodevolt", "type": "ELECTRIQUE", "level": 12, "maxHp": 62 },
+      { "name": "Kubesplash", "type": "EAU", "level": 11, "maxHp": 58 }
+    ]
+  },
+  {
+    "name": "Max l'Intégrateur",
+    "map": "/maps/RouteDuGit.json",
+    "x": 21,
+    "y": 10,
+    "dialogues": [
+      "J'intègre tous les commits...",
+      "Sauf les tiens. Prouve-moi que ton code ne casse rien !"
+    ],
+    "sprite": "/images/pnj/grass_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 21, "y": 11, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Rustspark", "type": "FEU", "level": 14, "maxHp": 72 },
+      { "name": "Microphion", "type": "PSY", "level": 13, "maxHp": 65 }
+    ]
+  },
+  {
+    "name": "Rudy MergeMaster",
+    "map": "/maps/RouteDuGit.json",
+    "x": 28,
+    "y": 6,
+    "dialogues": [
+      "Pas de merge sans combat.",
+      "Prépare-toi à rebase !"
+    ],
+    "sprite": "/images/pnj/fire_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 28, "y": 7, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Pixelbyte", "type": "PLANTE", "level": 13, "maxHp": 64 },
+      { "name": "Pytorchic", "type": "PSY", "level": 15, "maxHp": 76 }
+    ]
+  },
+  {
+    "name": "Gauthier Rebase",
+    "map": "/maps/RouteDuGit.json",
+    "x": 16,
+    "y": 22,
+    "dialogues": [
+      "Rebase interactif ou rien !",
+      "Montre-moi que tu sais garder un historique propre."
+    ],
+    "sprite": "/images/pnj/water_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 16, "y": 23, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Sproutify", "type": "PLANTE", "level": 12, "maxHp": 60 },
+      { "name": "Shellcat", "type": "EAU", "level": 11, "maxHp": 58 }
+    ]
+  },
+  {
+    "name": "Benoit Fork",
+    "map": "/maps/RouteDuGit.json",
+    "x": 9,
+    "y": 18,
+    "dialogues": [
+      "Je fork, je patch, je push.",
+      "Allez, fais-moi une PR digne de ce nom !"
+    ],
+    "sprite": "/images/pnj/grass_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 9, "y": 19, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Tensorion", "type": "PSY", "level": 13, "maxHp": 70 },
+      { "name": "Rustspark", "type": "FEU", "level": 12, "maxHp": 68 }
+    ]
+  },
+  {
+    "name": "Nico Squash",
+    "map": "/maps/RouteDuGit.json",
+    "x": 5,
+    "y": 25,
+    "dialogues": [
+      "Je squash tout avant de merger.",
+      "Voyons si tu survivras à mon commit unique."
+    ],
+    "sprite": "/images/pnj/fire_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 5, "y": 26, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Helmwake", "type": "EAU", "level": 12, "maxHp": 64 },
+      { "name": "Angularis", "type": "FEU", "level": 12, "maxHp": 66 }
+    ]
+  },
+  {
+    "name": "Tristan GitFlow",
+    "map": "/maps/RouteDuGit.json",
+    "x": 22,
+    "y": 4,
+    "dialogues": [
+      "Je suis la branche de dev permanente.",
+      "Merge dans main ? Pas tant que tu ne m'as pas battu."
+    ],
+    "sprite": "/images/pnj/grass_opponent_front.png",
+    "aggressive": true,
+    "aggroZone": { "x": 22, "y": 5, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Vueflare", "type": "PLANTE", "level": 11, "maxHp": 58 },
+      { "name": "Scriptlet", "type": "NORMAL", "level": 10, "maxHp": 55 }
+    ]
+  },
+  {
+    "name": "Linus",
+    "map": "/maps/AHRheine.json",
+    "x": 6,
+    "y": 7,
+    "dialogues": [
+      "Tu veux affronter le patron ? Nan désolé, tu vas retourner chez Carrefour !"
+    ],
+    "sprite": "/images/pnj/fire_opponent_right.png",
+    "aggressive": true,
+    "aggroZone": { "x": 3, "y": 10, "w": 1, "h": 3 },
+    "team": [
+      { "name": "Rustspark", "type": "FEU", "level": 18, "maxHp": 90 },
+      { "name": "Tensorion", "type": "PSY", "level": 17, "maxHp": 86 }
+    ]
+  }
+]

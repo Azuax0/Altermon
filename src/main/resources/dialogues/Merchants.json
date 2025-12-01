@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Marchand Léo",
+    "map": "/maps/Market.json",
+    "x": 0,
+    "y": 1,
+    "sprite": "/images/pnj/Merchant.png",
+    "dialogues": [
+      "Bienvenue dans ma boutique !",
+      "Tu veux acheter quelque chose ?"
+    ],
+    "bag": ["potion", "superpotion", "captrix"]
+  }
+]

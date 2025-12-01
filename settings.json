@@ -1,0 +1,17 @@
+{
+  "fullscreen": true,
+  "masterVolume": 0.7,
+  "musicVolume": 0.7,
+  "sfxVolume": 0.7,
+  "keys": {
+    "MOVE_UP": "Z",
+    "MOVE_DOWN": "S",
+    "MOVE_LEFT": "Q",
+    "INTERACT": "E",
+    "MOVE_RIGHT": "D",
+    "QUICK_SAVE": "G",
+    "BAG": "I",
+    "TEAM": "T",
+    "MENU": "ESCAPE"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Prof.Antoine",
+  "map": "/maps/LaboPrAntoine.json",
+  "x": 5,
+  "y": 2,
+  "sprite": "/images/pnj/pr_antoine.png",
+  "dialogues": [
+    "Bienvenue dans mon laboratoire.",
+    "Je fais des recherches sur les Altermon.",
+    "Tu progresses vite ! Continue ainsi !"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Boss.Antoine",
+  "map": "/maps/AHRheine.json",
+  "x": 5,
+  "y": 2,
+  "sprite": "/images/pnj/pr_antoine.png",
+  "aggressive": true,
+  "aggroZone":{ "x": 6, "y": 4, "w": 1, "h": 2 },
+  "dialogues": [
+    "Mattéo, tu vas retourner chez France Chômage !"
+  ],
+  "team": [
+      { "name": "Amazor", "type": "LEGENDAIRE", "level": 30, "maxHp": 500 }
+    ]
+}
