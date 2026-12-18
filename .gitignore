@@ -1,0 +1,4 @@
+/target/
+/.playtest/
+__pycache__/
+*.pyc

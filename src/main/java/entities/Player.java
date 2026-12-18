@@ -21,6 +21,13 @@ public class Player extends Actor {
     private int lastHealX;
     private int lastHealY;
     private boolean rivalIntroDone = false;
+    private systems.AdventureProgress adventure;
+
+    /** Lazy initialization also supports saves made before the Echoes expansion. */
+    public systems.AdventureProgress getAdventure() {
+        if (adventure == null) adventure = new systems.AdventureProgress();
+        return adventure;
+    }
 
     // CONSTRUCTORS
     public Player() {
@@ -55,7 +62,7 @@ public class Player extends Actor {
     public int getTileX() { return this.tileX; }
     public int getTileY() { return this.tileY; }
     public String getCurrentMap(){ return currentMap;}
-    public List<Item> getBag(){ return this.bag;}
+    public List<Item> getBag(){ if (bag == null) bag = new ArrayList<>(); return this.bag;}
     public String getLastHealMap() { return lastHealMap; }
     public int getLastHealX() { return lastHealX; }
     public int getLastHealY() { return lastHealY; }
@@ -142,6 +149,7 @@ public class Player extends Actor {
 
     // INVENTORY MANAGEMENT
     public void addItem(Item item) {
+        getBag();
         if (item != null) {
             for (Item i : bag) {
                 if (i.getName().equalsIgnoreCase(item.getName())) {

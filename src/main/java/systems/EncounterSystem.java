@@ -1,43 +1,36 @@
 package systems;
 
-import entities.*;
+import entities.AlterMonCreature;
+
+import java.util.Objects;
 import java.util.Random;
 
 public class EncounterSystem {
+    private static final int SAFE_STEPS_AFTER_ENCOUNTER = 3;
+    private final EncounterLoader loader;
+    private final Random rng;
+    private int safeStepsRemaining;
 
-    private final EncounterLoader loader = new EncounterLoader();
-    private final Random rng = new Random();
+    public EncounterSystem() { this(new Random()); }
 
-    public AlterMonCreature trySpawnEncounter(String mapName, int tileId) {
-
-        // 1 chance sur 5 de déclenchement
-        if (new Random().nextInt(5) != 0) {
-            return null;
-        }
-
-        AlterMonCreature creature = loader.pickEncounter(mapName, tileId);
-        if (creature == null) return null;
-        applyZoneLevel(creature, mapName);
-        return creature;
+    public EncounterSystem(Random rng) {
+        this.rng = Objects.requireNonNull(rng);
+        this.loader = new EncounterLoader(rng);
     }
 
-    private void applyZoneLevel(AlterMonCreature creature, String mapName) {
-    if (creature == null || mapName == null) return;
-
-    // Récupère les infos de la zone depuis EncounterLoader
-    EncounterLoader.ZoneInfo info = loader.getZoneInfo(mapName);
-    if (info == null) return;
-
-    int min = info.minLevel;
-    int max = info.maxLevel;
-
-    // Sécurité
-    if (max < min) max = min;
-
-    // Tirage du niveau
-    int level = min + rng.nextInt((max - min) + 1);
-
-    creature.setLevelForEncounter(level);
-}
-
+    public AlterMonCreature trySpawnEncounter(String mapName, int tileId) {
+        // Allow the player to take a few steps after each battle or escape.
+        if (safeStepsRemaining > 0) {
+            safeStepsRemaining--;
+            return null;
+        }
+        if (!loader.hasEncounters(mapName, tileId) || rng.nextInt(5) != 0) return null;
+        AlterMonCreature creature = loader.pickEncounter(mapName, tileId);
+        EncounterLoader.ZoneInfo info = loader.getZoneInfo(mapName);
+        if (info != null) {
+            creature.setLevelForEncounter(info.minLevel + rng.nextInt(info.maxLevel - info.minLevel + 1));
+        }
+        safeStepsRemaining = SAFE_STEPS_AFTER_ENCOUNTER;
+        return creature;
+    }
 }

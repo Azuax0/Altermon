@@ -185,6 +185,11 @@ public class OverworldScene extends Scene {
     private PNJ rivalIntroPNJ = null;
     private boolean pendingRivalBattle = false;
     private boolean pendingRivalTeleport = false;
+    private GameMenuUI gameMenu;
+    private AnimationTimer worldLoop;
+    private javafx.beans.value.ChangeListener<Scene> sceneListener;
+    private Label objectiveLabel;
+    private double worldTime;
 
 
     public OverworldScene(Stage stage, entities.Player player) {
@@ -193,6 +198,7 @@ public class OverworldScene extends Scene {
         stage.setMaximized(true);
         stage.setResizable(true);
         this.player = player;
+        entities.AltermonState.setPlayer(player);
         if (player != null) {
             lastHealMapPath = player.getLastHealMap();
             lastHealTileX = player.getLastHealX();
@@ -223,6 +229,10 @@ public class OverworldScene extends Scene {
             "-fx-font-size: 16;"
         );
         dialogueLabel.setVisible(false);
+        dialogueLabel.setWrapText(true);
+        dialogueLabel.setMaxWidth(880);
+        dialogueLabel.setStyle("-fx-background-color: #102b3a; -fx-text-fill: #f3eedb; -fx-font-size: 19; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #8cb8b1; -fx-border-radius: 12;");
+        StackPane.setMargin(dialogueLabel, new Insets(20));
 
         // Place le texte en bas
         StackPane.setAlignment(dialogueLabel, Pos.BOTTOM_CENTER);
@@ -259,6 +269,8 @@ public class OverworldScene extends Scene {
             () -> SaveSystem.saveGame(),
             () -> System.exit(0),
             () -> {
+                worldLoop.stop();
+                stage.sceneProperty().removeListener(sceneListener);
                 stage.setMaximized(false);      // IMPORTANT
                 stage.setFullScreen(false);     // au cas où
                 stage.setResizable(true);
@@ -272,10 +284,11 @@ public class OverworldScene extends Scene {
             this::showAltermons,
             this::showBag
         );
-
-
-        InputManager.onEscape(menu::toggle);
-        InputManager.onMenu(menu::toggle);
+        gameMenu = menu;
+        // OverworldInputHandler is the single owner of menu shortcuts.
+        InputManager.onEscape(null);
+        InputManager.onMenu(null);
+        initAdventureHUD(root);
 
         loadWalkingSprites(); //Ajout des sprites d'animations
         initPlayerPosition();
@@ -285,16 +298,79 @@ public class OverworldScene extends Scene {
         OverworldInputHandler.register(
             this,
             menu::toggle,
-            () -> { System.out.println("Sauvegarde effectuée"); SaveSystem.saveGame(); },
+            () -> { SaveSystem.saveGame(); displayBannerNow("Partie sauvegardée"); },
             this::showBag,
             this::showAltermons,
             this::handleInteractInput
         );
+        addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.J && !dialogueActive && pendingAggroPNJ == null && !moving) {
+                showJournal(); event.consume();
+            }
+        });
 
         checkRivalIntroTrigger();
 
         root.setOnMouseClicked(e -> root.requestFocus());
         root.requestFocus();
+    }
+
+    private void initAdventureHUD(StackPane root) {
+        objectiveLabel = new Label();
+        objectiveLabel.setWrapText(true);
+        objectiveLabel.setStyle("-fx-text-fill: #f1eedb; -fx-font-size: 15; -fx-font-weight: bold;");
+        Label controls = new Label("ZQSD / Flèches : marcher  ·  Maj : courir  ·  E : parler  ·  J : carnet");
+        controls.setWrapText(true);
+        controls.setStyle("-fx-text-fill: #b4d7cf; -fx-font-size: 12;");
+        Button journal = new Button("Carnet  J");
+        journal.setStyle("-fx-background-color: #eedba3; -fx-text-fill: #17333a; -fx-font-size: 15; -fx-padding: 10 18; -fx-background-radius: 8;");
+        journal.setOnAction(e -> showJournal());
+        VBox info = new VBox(5, objectiveLabel, controls);
+        javafx.scene.layout.HBox hud = new javafx.scene.layout.HBox(22, info, journal);
+        javafx.scene.layout.HBox.setHgrow(info, javafx.scene.layout.Priority.ALWAYS);
+        hud.setAlignment(Pos.CENTER_LEFT); hud.setMaxSize(900, 88); hud.setPadding(new Insets(12, 18, 12, 18));
+        hud.setStyle("-fx-background-color: rgba(14,38,47,0.93); -fx-background-radius: 12; -fx-border-color: #547c79; -fx-border-radius: 12;");
+        StackPane.setAlignment(hud, Pos.TOP_CENTER); StackPane.setMargin(hud, new Insets(14));
+        root.getChildren().add(hud);
+        refreshObjective();
+    }
+
+    private void refreshObjective() {
+        if (objectiveLabel == null) return;
+        objectiveLabel.setText(player.getStarter() == null ? "Premiers pas · Retrouve le Professeur Antoine au laboratoire d'Epitown."
+            : "Les Échos du réseau · " + player.getAdventure().objective());
+    }
+
+    private void showJournal() {
+        if (dialogueActive || pendingAggroPNJ != null || moving || transitionPhase != TransitionPhase.NONE) return;
+        gameMenu.hide(); InputManager.clearKeys();
+        stage.setScene(AdventureJournal.create(stage, player, () -> {
+            stage.setScene(this); InputManager.clearKeys(); getRoot().requestFocus();
+        }));
+    }
+
+    private void showMessage(String message) {
+        currentPNJ = null; dialogueActive = true;
+        dialogueLabel.setText(message + "\n\n[E / Entrée pour continuer]");
+        dialogueLabel.setVisible(true);
+    }
+
+    private boolean isEchoMap() {
+        return currentMapPath.contains("PortBoucle") || currentMapPath.contains("BoisMemoire") || currentMapPath.contains("Clairval");
+    }
+
+    private void drawAmbientMotes(int minX, int maxX, int minY, int maxY) {
+        if (!isEchoMap()) return;
+        boolean forest = currentMapPath.contains("BoisMemoire");
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = minX; x <= maxX; x++) {
+                if (Math.floorMod(x * 31 + y * 17, 23) != 0) continue;
+                double phase = worldTime * 0.8 + x * 1.7 + y;
+                double glow = 0.18 + 0.35 * Math.max(0, Math.sin(phase));
+                gc.setFill(forest ? Color.rgb(210, 244, 135, glow) : Color.rgb(218, 239, 252, glow));
+                gc.fillRect(x * tileWidth + 7 + Math.sin(phase) * 4, y * tileHeight + 5 + Math.cos(phase * .7) * 3, 1, 1);
+            }
+        }
     }
 
     private void loadMap(String jsonPath) {
@@ -346,6 +422,7 @@ public class OverworldScene extends Scene {
         overlayLayerNames.clear();
         teleportLayers.clear();
         collisionLayer = null;
+        grassLayer = null;
 
         JsonArray layers = obj.getAsJsonArray("layers");
         if (layers != null) {
@@ -642,11 +719,12 @@ public class OverworldScene extends Scene {
     }
 
     private void startLoop() {
-        new AnimationTimer() {
+        worldLoop = new AnimationTimer() {
             private long last = 0;
 
             @Override
             public void handle(long now) {
+                if (stage.getScene() != OverworldScene.this || !stage.isShowing()) { last = 0; return; }
                 if (last == 0) {
                     last = now;
                     return;
@@ -660,10 +738,22 @@ public class OverworldScene extends Scene {
                 }
                 render();
             }
-        }.start();
+        };
+        sceneListener = (observable, previous, next) -> {
+            InputManager.clearKeys();
+            accumulator = 0;
+            if (next == this) { refreshObjective(); worldLoop.start(); }
+            else worldLoop.stop();
+        };
+        stage.sceneProperty().addListener(sceneListener);
+        stage.focusedProperty().addListener((observable, previous, focused) -> { if (!focused) InputManager.clearKeys(); });
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, event -> worldLoop.stop());
+        worldLoop.start();
     }
 
     private void update(double dt) {
+        worldTime += dt;
+        if (stage.getScene() != this || !stage.isFocused() || (gameMenu != null && gameMenu.isVisible())) return;
         if (handleTransition(dt)) {
             return;
         }
@@ -682,6 +772,7 @@ public class OverworldScene extends Scene {
         if (!moving) {
             Point2D dir = readDirectionInput();
             if (dir != null) {
+                lastMoveDirection = dir;
                 double nextX = playerTileX + dir.getX();
                 double nextY = playerTileY + dir.getY();
                 if (isWalkableTile((int) nextX, (int) nextY)) {
@@ -698,7 +789,7 @@ public class OverworldScene extends Scene {
             double dx = targetTileX - playerTileX;
             double dy = targetTileY - playerTileY;
             double dist = Math.sqrt(dx * dx + dy * dy);
-            double step = MOVE_SPEED_TILES_PER_SECOND * dt;
+            double step = MOVE_SPEED_TILES_PER_SECOND * (InputManager.isPressed(KeyCode.SHIFT) ? 1.7 : 1.0) * dt;
 
             if (dist <= step || dist == 0) {
                 playerTileX = targetTileX;
@@ -735,7 +826,7 @@ public class OverworldScene extends Scene {
             }
 
             // --- Animation de marche (3 frames : idle, gauche, droit) ---
-            animTimer += dt;
+            animTimer += dt * (InputManager.isPressed(KeyCode.SHIFT) ? 1.7 : 1.0);
             if (animTimer >= ANIM_SPEED) {
                 animTimer = 0;
 
@@ -763,6 +854,7 @@ public class OverworldScene extends Scene {
             for (PNJ p : pnjs) {
                 if (pendingAggroPNJ != null) break; // déjà un combat agressif en attente
                 if (!p.isAggressive()) continue;
+                if (!player.getAdventure().canChallenge(p.getName())) continue;
                 if (!sameMap(p.getCurrentMap(), currentMapPath)) continue;
                 if (p.getAggroZone() == null) continue;
                 if (!p.isTrainer()) continue;
@@ -1311,12 +1403,13 @@ public class OverworldScene extends Scene {
             if (p.getCurrentMap().equals(currentMapPath)) {
                 Image pnjSprite = p.getSprite();
                 if (pnjSprite != null) {
+                    double breath = Math.sin(worldTime * 2.4 + p.getX()) * 0.25;
                     gc.drawImage(
                         pnjSprite,
                         p.getX() * tileWidth,
-                        p.getY() * tileHeight,
+                        p.getY() * tileHeight + breath,
                         tileWidth,
-                        tileHeight
+                        tileHeight - breath
                     );
                 }
             }
@@ -1324,14 +1417,17 @@ public class OverworldScene extends Scene {
 
         double drawX = playerTileX * tileWidth;
         double drawY = playerTileY * tileHeight;
+        double breath = moving ? -Math.abs(Math.sin(worldTime * 15)) * 0.6 : Math.sin(worldTime * 2.6) * 0.25;
+        gc.setFill(Color.rgb(15, 38, 34, 0.23));
+        gc.fillOval(drawX + 3, drawY + tileHeight - 3, tileWidth - 6, 3);
         if (playerImage != null) {
                 Image frame = walkSprites[currentDirection][walkFrame];
 
                 gc.drawImage(
                     frame,
                     0, 0, frame.getWidth(), frame.getHeight(),
-                    drawX, drawY,
-                    tileWidth, tileHeight
+                    drawX, drawY + breath,
+                    tileWidth, tileHeight - breath
                 );
         }
 
@@ -1339,6 +1435,7 @@ public class OverworldScene extends Scene {
         if (!forceBelowAll) {
             drawConditionalOverlay(overlayLayers, overlayLayerNames, true, visibleMinX, visibleMaxX, visibleMinY, visibleMaxY, false);
         }
+        drawAmbientMotes(visibleMinX, visibleMaxX, visibleMinY, visibleMaxY);
         gc.restore();
         renderTransitionOverlay();
 
@@ -1471,7 +1568,9 @@ public class OverworldScene extends Scene {
         Label title = new Label("Félicitations !");
         title.setStyle("-fx-text-fill: #f4f7ff; -fx-font-size: 36px; -fx-font-weight: bold;");
 
-        Label subtitle = new Label("Tu as vaincu l'arène de Rheine. Le jeu est terminé.");
+        Label subtitle = new Label("L'arène de Rheine est vaincue ! Lise t'attend en ville : les Échos du réseau restent à découvrir.");
+        subtitle.setWrapText(true);
+        subtitle.setMaxWidth(760);
         subtitle.setStyle("-fx-text-fill: #dbe6ff; -fx-font-size: 18px;");
 
         Button cont = new Button("Continuer à explorer");
@@ -1579,6 +1678,9 @@ public class OverworldScene extends Scene {
         if (mapPath.contains("RouteDuGit")) return "Route du Git";
         if (mapPath.contains("Rheine")) return "Rheine";
         if (mapPath.contains("CAVE")) return "Chiapa Cave";
+        if (mapPath.contains("PortBoucle")) return "Port Boucle · Le chant des marées";
+        if (mapPath.contains("BoisMemoire")) return "Bois de la Mémoire · Les racines du réseau";
+        if (mapPath.contains("Clairval")) return "Clairval · La cité des archives";
         return null;
     }
 
@@ -1593,6 +1695,7 @@ public class OverworldScene extends Scene {
     }
 
 private int getAnyTileIdAt(int x, int y) {
+    if (x < 0 || y < 0 || x >= mapWidth || y >= mapHeight) return 0;
 
     for (int[][] layer : overlayLayers) {
         int gid = layer[y][x];
@@ -1644,6 +1747,8 @@ private int getAnyTileIdAt(int x, int y) {
 
         bossBattleActive = MAP_RENNES_AHR.equals(currentMapPath);
         boolean trainerBattle = pnjWhoAttacked != null;
+        enemyTeam.stream().filter(Objects::nonNull).forEach(mon -> player.getAdventure().observe(mon.getName()));
+        if (trainerBattle) enemyTeam.stream().filter(Objects::nonNull).forEach(mon -> mon.setCurrentHp(mon.getMaxHp()));
         BattleScene battleScene = new BattleScene(this::handleBattleOutcome, player, playerMon, enemyTeam, trainerBattle);
         InputManager.clearKeys();
         stage.setScene(battleScene);
@@ -1672,14 +1777,20 @@ private int getAnyTileIdAt(int x, int y) {
         }
         // --- Marquer le PNJ comme non agressif après victoire ---
         if (result == BattleOutcome.VICTORY && pnjWhoAttacked != null) {
+            String reward = player.getAdventure().victory(player, pnjWhoAttacked.getName());
             pnjWhoAttacked.setAggressive(false);
             System.out.println(pnjWhoAttacked.getName() + " n'est plus agressif !");
             
             // Sauvegarde immédiate
             SaveSystem.saveGame();
+            if (!reward.isEmpty()) showMessage(reward);
         }
+        player.getAdventure().updateCollection(player);
+        refreshObjective();
         if (result == BattleOutcome.VICTORY && bossBattleActive) {
             bossBattleActive = false;
+            pnjWhoAttacked = null;
+            battleReturnMapPath = null;
             showEndGameScreen();
             return;
         }
@@ -1727,6 +1838,7 @@ private int getAnyTileIdAt(int x, int y) {
     }
 
     private void handleInteractInput() {
+        if (moving || transitionPhase != TransitionPhase.NONE || gameMenu.isVisible()) return;
         if (pendingAggroPNJ != null) {
             advanceAggroDialogueOrBattle();
             return;
@@ -1744,6 +1856,11 @@ private int getAnyTileIdAt(int x, int y) {
     //  INTERACTION AVEC PNJ
     // -----------------------
 private void checkInteraction() {
+    if (dialogueActive && currentPNJ == null) {
+        dialogueActive = false;
+        dialogueLabel.setVisible(false);
+        return;
+    }
 
     // Si on vient de finir le dialogue final → fermer proprement
     if (!dialogueActive && dialogueLabel.isVisible()) {
@@ -1778,6 +1895,29 @@ private void checkInteraction() {
     // Vérifier PNJ juste devant
     PNJ target = findPNJAt(frontX, frontY);
     if (target != null) {
+        if (target.getName().startsWith("Soigneuse ") || target.getName().startsWith("Soigneur ")) {
+            healPlayerTeam();
+            player.setLastHealLocation(currentMapPath, player.getTileX(), player.getTileY());
+            SaveSystem.saveGame();
+            showMessage(target.getName() + " : Ton équipe est en pleine forme. Tu reviendras ici en cas de défaite. Bon voyage !");
+            return;
+        }
+        if ("Cartographe Lise".equals(target.getName())) {
+            player.getAdventure().beginEchoes(); refreshObjective(); SaveSystem.saveGame();
+        }
+        if (AdventureProgress.isEchoTrainer(target.getName())) {
+            if (player.getAdventure().hasDefeated(target.getName())) {
+                showMessage(target.getName() + " : Merci d'avoir écouté nos Altermons. " + player.getAdventure().objective());
+                return;
+            }
+            if (!player.getAdventure().canChallenge(target.getName())) {
+                showMessage(target.getName() + " : Chaque Écho mène au suivant. " + player.getAdventure().objective());
+                return;
+            }
+            if (player.getTeam().stream().noneMatch(mon -> mon != null && !mon.isKO())) {
+                showMessage("Il te faut un Altermon en forme. Visite le laboratoire ou un soigneur."); return;
+            }
+        }
         if (isProfessor(target) && (player == null || player.getStarter() == null)) {
             openStarterSelectionFromLab();
             return;
@@ -1788,7 +1928,7 @@ private void checkInteraction() {
                 return;
             }
             pendingRivalTeleport = false;
-            pendingRivalBattle = true;
+            pendingRivalBattle = !player.getAdventure().hasDefeated(target.getName());
         } else {
             pendingRivalTeleport = false;
             pendingRivalBattle = false;
@@ -1817,7 +1957,7 @@ private void checkInteraction() {
     System.out.println("DEBUG ANY tile at: " + frontX + "," + frontY + " = " + tileId);
 
     // Machine de soin
-    if (tileId == 51) {
+    if (tileId == 51 && !isEchoMap()) {
         healPlayerTeam();
         lastHealMapPath = currentMapPath;
         lastHealTileX = (int) Math.round(playerTileX);
@@ -1828,7 +1968,7 @@ private void checkInteraction() {
     }
 
     // PC Stockage
-    if (tileId == 15 || tileId == 29 || tileId == 43) {
+    if ((tileId == 15 || tileId == 29 || tileId == 43) && !isEchoMap()) {
         systems.StorageUI.open(player);
         return;
     }
@@ -1843,11 +1983,16 @@ private void checkInteraction() {
 
         // Si on revient à 0 → fin du dialogue
         if (index == 0) {
+            if (AdventureProgress.isEchoTrainer(currentPNJ.getName()) && player.getAdventure().canChallenge(currentPNJ.getName())) {
+                PNJ trainer = currentPNJ;
+                currentPNJ = null; dialogueActive = false; dialogueLabel.setVisible(false);
+                pnjWhoAttacked = trainer; startBattle(trainer.getTeam()); return;
+            }
             // AFFICHER le message final une dernière fois
             dialogueLabel.setText(
                 currentPNJ.getName() + " : " + currentPNJ.getCurrentDialogueLine()
             );
-            dialogueLabel.setVisible(true);
+            dialogueLabel.setVisible(false);
 
             // Et fermer APRÈS (au prochain E)
             dialogueActive = false;
@@ -2011,6 +2156,7 @@ private void checkInteraction() {
         //  MENU ÉQUIPE & SAC
         // -----------------------
         private void showAltermons() {
+            if (dialogueActive || pendingAggroPNJ != null || moving || transitionPhase != TransitionPhase.NONE) return;
             if (player == null) {
                 System.out.println("Pas de joueur → impossible d'afficher l'équipe.");
                 return;
@@ -2028,6 +2174,7 @@ private void checkInteraction() {
         }
 
         private void showBag() {
+            if (dialogueActive || pendingAggroPNJ != null || moving || transitionPhase != TransitionPhase.NONE) return;
             if (player == null) {
                 System.out.println("Pas de joueur → sac indisponible.");
                 return;

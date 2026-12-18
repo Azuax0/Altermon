@@ -7,8 +7,6 @@ import entities.Player;
 import items.*;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -50,6 +48,7 @@ public class SaveSystem {
             String saveFile = saveFileName(targetSlot);
 
             // ---- Construire l'objet complet de sauvegarde ----
+            player.getAdventure().updateCollection(player);
             SaveData data = new SaveData();
             data.player = player;
             data.lastHealMap = player.getLastHealMap();
@@ -70,10 +69,21 @@ public class SaveSystem {
             for (entities.PNJ p : factory.PNJFactory.getLoadedPNJs())
                 data.pnjs.add(new SaveData.SavedPNJ(p.getName(), p.isAggressive()));
 
-            ensureFileExists(saveFile);
-
-            try (FileWriter writer = new FileWriter(saveFile)) {
-                gson.toJson(data, writer);
+            Path destination = Path.of(saveFile).toAbsolutePath();
+            Files.createDirectories(destination.getParent());
+            Path pending = Files.createTempFile(destination.getParent(), ".altermon-save-", ".tmp");
+            try {
+                try (var writer = Files.newBufferedWriter(pending, java.nio.charset.StandardCharsets.UTF_8)) {
+                    gson.toJson(data, writer);
+                }
+                try {
+                    Files.move(pending, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                    Files.move(pending, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                Files.deleteIfExists(pending);
             }
 
             System.out.println("Sauvegarde effectuée dans le slot " + targetSlot + " (" + saveFile + ")");
@@ -102,7 +112,7 @@ public class SaveSystem {
         }
 
         SaveData data;
-        try (FileReader reader = new FileReader(saveFile)) {
+        try (var reader = Files.newBufferedReader(Path.of(saveFile), java.nio.charset.StandardCharsets.UTF_8)) {
             data = gson.fromJson(reader, SaveData.class);
         }
 
@@ -119,11 +129,15 @@ public class SaveSystem {
         restoreBag(data);
         restoreStorage(data);
 
-        // ------ Appliquer agressivité PNJ ------
+        factory.PNJFactory.loadAllPNJ();
+        // Migrate older saves before the overworld rebuilds the NPC list.
         if (data.pnjs != null) {
             for (SaveData.SavedPNJ saved : data.pnjs) {
                 entities.PNJ p = factory.PNJFactory.findPNJByName(saved.name);
                 if (p != null) {
+                    if (p.isTrainer() && p.isAggressive() && !saved.aggressive) {
+                        data.player.getAdventure().rememberDefeated(saved.name);
+                    }
                     p.setAggressive(saved.aggressive);
                 }
             }
@@ -170,7 +184,7 @@ public class SaveSystem {
         int s = sanitizeSlotDefault(slot);
         String file = saveFileName(s);
         if (!hasSave(s)) return new SlotSummary(s, false, "Vide", 0);
-        try (FileReader reader = new FileReader(file)) {
+        try (var reader = Files.newBufferedReader(Path.of(file), java.nio.charset.StandardCharsets.UTF_8)) {
             SaveData data = gson.fromJson(reader, SaveData.class);
             String name = data != null && data.player != null && data.player.getName() != null
                     ? data.player.getName()
@@ -202,9 +216,7 @@ public class SaveSystem {
 
     private static void restoreStorage(SaveData data) {
         try {
-            if (data.storage != null) {
-                systems.StorageSystem.setStored(data.storage);
-            }
+            systems.StorageSystem.setStored(data.storage == null ? java.util.List.of() : data.storage);
         } catch (Exception e) {
             System.out.println("Erreur restauration stockage : " + e.getMessage());
         }
@@ -212,7 +224,7 @@ public class SaveSystem {
 
     private static String saveFileName(int slot) {
         int s = sanitizeSlotDefault(slot);
-        return String.format(SAVE_FILE_PATTERN, s);
+        return Path.of(System.getProperty("altermon.saveDir", "."), String.format(SAVE_FILE_PATTERN, s)).toString();
     }
 
     private static int sanitizeSlot(int slot) {

@@ -31,18 +31,24 @@ public class PNJFactory {
 
         // Chargement depuis fichiers JSON individuels (ProfAntoine, Rival, etc.)
         pnjs.add(DialogueLoader.loadPNJ("/dialogues/ProfAntoine.json"));
-        pnjs.add(DialogueLoader.loadPNJ("/dialogues/Rival.json"));
-        pnjs.add(DialogueLoader.loadPNJ("/dialogues/Rival.json"));
         pnjs.addAll(loadPNJsFromJson("/dialogues/HomeNPCs.json"));
 
         // Chargement des PNJ agressif listés dans Opponents.json
         pnjs.addAll(loadPNJsFromJson("/dialogues/Opponents.json"));
-        pnjs.addAll(loadPNJsFromJson("/dialogues/Boss.json"));
+        // The arena boss is already defined in Opponents.json.
         pnjs.addAll(loadPNJsFromJson("/dialogues/Rival.json"));
 
         
         //Chargement des PNJ marchant listés dans Merchants.json
         pnjs.addAll(loadPNJsFromJson("/dialogues/Merchants.json"));
+        pnjs.addAll(loadPNJsFromJson("/dialogues/Echoes.json"));
+        pnjs.removeIf(Objects::isNull);
+        var player = AltermonState.getPlayer();
+        if (player != null) {
+            for (PNJ p : pnjs) {
+                if (player.getAdventure().hasDefeated(p.getName())) p.setAggressive(false);
+            }
+        }
         
         System.out.println("PNJs chargés : " + pnjs.size());
         for (PNJ p : pnjs) System.out.println(" - " + p.getName());
@@ -61,9 +67,12 @@ public class PNJFactory {
                 return list;
             }
 
-            JsonArray arr = JsonParser.parseReader(
+            JsonElement parsed = JsonParser.parseReader(
                     new InputStreamReader(in, StandardCharsets.UTF_8)
-            ).getAsJsonArray();
+            );
+            JsonArray arr = new JsonArray();
+            if (parsed.isJsonArray()) arr = parsed.getAsJsonArray();
+            else arr.add(parsed);
 
             for (JsonElement elem : arr) {
                 JsonObject obj = elem.getAsJsonObject();
@@ -152,6 +161,16 @@ public class PNJFactory {
         int maxHp = data.get("maxHp").getAsInt();
 
         Type t = Type.valueOf(type.toUpperCase());
+
+        try {
+            AlterMonCreature species = (AlterMonCreature) Class.forName("entities.altermon." + name)
+                .getDeclaredConstructor().newInstance();
+            species.setLevelForEncounter(level);
+            giveDefaultAttacks(species);
+            return species;
+        } catch (ReflectiveOperationException ignored) {
+            // Older narrative opponents may not be catalog species.
+        }
 
         AlterMonCreature creature = new AlterMonCreature(name, t, level, maxHp);
         giveDefaultAttacks(creature);

@@ -15,13 +15,16 @@ public class GameMenuUI {
     private final StackPane root;
     private boolean visible = false;
     private final VBox menuBox;
+    private final Rectangle background;
 
     //CONSTRUCTOR
     public GameMenuUI(StackPane root, Runnable onSave, Runnable onQuit, Runnable onReturnMainMenu, Runnable onSettings, Runnable onShowAltermons, Runnable onShowBag) {
         this.root = root;
 
         // Fond semi transparent
-        Rectangle background = new Rectangle(1920, 1080, Color.rgb(0, 0, 0, 0.45));
+        background = new Rectangle(1920, 1080, Color.rgb(0, 0, 0, 0.65));
+        background.widthProperty().bind(root.widthProperty());
+        background.heightProperty().bind(root.heightProperty());
 
         // Création des boutons
         Button btnResume = new Button("Reprendre");
@@ -48,6 +51,8 @@ public class GameMenuUI {
 
         menuBox = new VBox(20, btnResume, btnAltermons, btnBag, btnSave, btnSettings, btnMain, btnQuit);
         menuBox.setAlignment(Pos.CENTER);
+        menuBox.setMaxSize(380, 540);
+        menuBox.setStyle("-fx-background-color: #142e3e; -fx-background-radius: 18; -fx-padding: 24;");
 
         StackPane.setAlignment(menuBox, Pos.CENTER);
 
@@ -64,13 +69,15 @@ public class GameMenuUI {
 
     public void show() {
         visible = true;
-        root.getChildren().get(root.getChildren().size() - 2).setVisible(true);
+        background.toFront();
+        menuBox.toFront();
+        background.setVisible(true);
         menuBox.setVisible(true);
     }
 
     public void hide() {
         visible = false;
-        root.getChildren().get(root.getChildren().size() - 2).setVisible(false);
+        background.setVisible(false);
         menuBox.setVisible(false);
     }
 

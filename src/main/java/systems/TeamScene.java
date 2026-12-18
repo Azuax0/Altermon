@@ -134,7 +134,7 @@ public class TeamScene extends Scene {
     }
 
     private ImageView loadMonIcon(AlterMonCreature mon) {
-        String base = mon.getName().replaceAll("[^A-Za-z0-9]", "");
+        String base = entities.altermon.SpeciesCatalog.spriteBase(mon.getName());
         String path = "/images/" + base + "Front.png";
         ImageView iv = loadSprite(path, 72, 72);
         if (iv == null) iv = loadSprite("/images/enemy_front.png", 72, 72);

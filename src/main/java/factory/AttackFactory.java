@@ -97,4 +97,54 @@ public final class AttackFactory {
         list.add(new Attack("Cloud Empire", Type.LEGENDAIRE, 36, 85));
         return list;
     }
+
+    // The Echoes species each have a dependable move, coverage and a risky finisher.
+    // Fresh Attack objects keep each creature's move set independent.
+    public static List<Attack> sylvramAttacks() {
+        return List.of(
+                new Attack("Liane vive", Type.PLANTE, 15, 100),
+                new Attack("Sabot agile", Type.NORMAL, 14, 100),
+                new Attack("Pollen mental", Type.PSY, 19, 90),
+                new Attack("Sylve ancienne", Type.PLANTE, 28, 75));
+    }
+
+    public static List<Attack> coraluneAttacks() {
+        return List.of(
+                new Attack("Écume", Type.EAU, 15, 100),
+                new Attack("Pince corail", Type.NORMAL, 14, 100),
+                new Attack("Arc des marées", Type.ELECTRIQUE, 19, 90),
+                new Attack("Grande marée", Type.EAU, 29, 75));
+    }
+
+    public static List<Attack> pyrolinkAttacks() {
+        return List.of(
+                new Attack("Flamme vive", Type.FEU, 16, 100),
+                new Attack("Fouet de queue", Type.NORMAL, 14, 100),
+                new Attack("Court-circuit", Type.ELECTRIQUE, 19, 90),
+                new Attack("Fournaise", Type.FEU, 31, 72));
+    }
+
+    public static List<Attack> lumindiceAttacks() {
+        return List.of(
+                new Attack("Rayon prisme", Type.PSY, 16, 100),
+                new Attack("Battement", Type.NORMAL, 14, 100),
+                new Attack("Poudre vivante", Type.PLANTE, 19, 90),
+                new Attack("Rêve fractal", Type.PSY, 28, 78));
+    }
+
+    public static List<Attack> voltigeAttacks() {
+        return List.of(
+                new Attack("Étincelle", Type.ELECTRIQUE, 16, 100),
+                new Attack("Coup de patte", Type.NORMAL, 14, 100),
+                new Attack("Sillage d'eau", Type.EAU, 18, 90),
+                new Attack("Orage pulsé", Type.ELECTRIQUE, 29, 75));
+    }
+
+    public static List<Attack> rocobusAttacks() {
+        return List.of(
+                new Attack("Heurt solide", Type.NORMAL, 17, 100),
+                new Attack("Racine fossile", Type.PLANTE, 18, 92),
+                new Attack("Braise minérale", Type.FEU, 18, 92),
+                new Attack("Éboulement", Type.NORMAL, 30, 75));
+    }
 }

@@ -48,6 +48,7 @@ public class MainMenu {
             if (slotLibre > 0) {
                 SaveSystem.setCurrentSlot(slotLibre);
                 Player player = new Player();
+                StorageSystem.setStored(java.util.List.of());
                 stage.setScene(CharacterIntroUI.createIntroScene(stage, player));
                 stage.setFullScreen(true);
                 stage.centerOnScreen();
@@ -55,6 +56,7 @@ public class MainMenu {
                 SaveSlotPicker.open(stage, "Tous les slots sont pleins", "Choisis un slot à écraser pour démarrer une nouvelle partie.", slot -> {
                     SaveSystem.setCurrentSlot(slot);
                     Player player = new Player();
+                    StorageSystem.setStored(java.util.List.of());
                     stage.setScene(CharacterIntroUI.createIntroScene(stage, player));
                     stage.setFullScreen(true);
                     stage.centerOnScreen();

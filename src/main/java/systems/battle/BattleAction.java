@@ -24,6 +24,10 @@ public final class BattleAction {
         return new BattleAction(BattleActionType.RUN, -1);
     }
 
+    public static BattleAction guard() {
+        return new BattleAction(BattleActionType.GUARD, -1);
+    }
+
     public static BattleAction bag() {
         return new BattleAction(BattleActionType.BAG, -1);
     }

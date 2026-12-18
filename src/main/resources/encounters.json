@@ -3,37 +3,70 @@
     "minLevel": 2,
     "maxLevel": 5,
     "3496": [
-      { "class": "Reactix", "weight": 25 },
-      { "class": "WaterFlow", "weight": 25 },
-      { "class": "Dockeroots", "weight": 25 },
-      { "class": "RatusMaximus", "weight": 25 }
+      { "class": "Pyrolink", "weight": 25 },
+      { "class": "Rocobus", "weight": 25 },
+      { "class": "Reactix", "weight": 15 },
+      { "class": "WaterFlow", "weight": 10 },
+      { "class": "Dockeroots", "weight": 10 },
+      { "class": "RatusMaximus", "weight": 15 }
     ]
   },
-
   "RouteDuGit": {
-    "minLevel": 6,
-    "maxLevel": 12,
+    "minLevel": 3,
+    "maxLevel": 6,
     "2944": [
       { "class": "RatusMaximus", "weight": 18 },
-      { "class": "Angularis", "weight": 16 },
-      { "class": "Helmwake", "weight": 16 },
-      { "class": "Denozap", "weight": 14 },
-      { "class": "Googlor", "weight": 1 },
-      { "class": "Langmind", "weight": 12 },
-      { "class": "Rustspark", "weight": 12 },
-      { "class": "Scriptlet", "weight": 10 },
+      { "class": "Sylvram", "weight": 12 },
+      { "class": "Voltige", "weight": 10 },
+      { "class": "Scriptlet", "weight": 12 },
+      { "class": "Sproutify", "weight": 12 },
       { "class": "Shellcat", "weight": 10 },
-      { "class": "Sproutify", "weight": 10 },
-      { "class": "Sveltorch", "weight": 10 },
-      { "class": "Terraformoss", "weight": 10 },
-      { "class": "Vueflare", "weight": 10 },
-      { "class": "Leafletor", "weight": 8 },
-      { "class": "Pixelbyte", "weight": 8 },
-      { "class": "Tensorion", "weight": 8 },
+      { "class": "Angularis", "weight": 8 },
+      { "class": "Sveltorch", "weight": 8 },
+      { "class": "Denozap", "weight": 6 },
+      { "class": "Pixelbyte", "weight": 4 }
+    ]
+  },
+  "PortBoucle": {
+    "minLevel": 6,
+    "maxLevel": 9,
+    "2944": [
+      { "class": "Coralune", "weight": 32 },
+      { "class": "Voltige", "weight": 20 },
+      { "class": "WaterFlow", "weight": 14 },
+      { "class": "Helmwake", "weight": 12 },
+      { "class": "Kubesplash", "weight": 10 },
       { "class": "Istiojet", "weight": 8 },
-      { "class": "Kubesplash", "weight": 6 },
+      { "class": "Nodevolt", "weight": 4 }
+    ]
+  },
+  "BoisMemoire": {
+    "minLevel": 8,
+    "maxLevel": 12,
+    "2944": [
+      { "class": "Sylvram", "weight": 32 },
+      { "class": "Leafletor", "weight": 15 },
+      { "class": "Terraformoss", "weight": 12 },
+      { "class": "Sproutify", "weight": 10 },
+      { "class": "Dockeroots", "weight": 10 },
+      { "class": "Pyrolink", "weight": 8 },
+      { "class": "Lumindice", "weight": 7 },
+      { "class": "Rustspark", "weight": 6 }
+    ]
+  },
+  "Clairval": {
+    "minLevel": 11,
+    "maxLevel": 15,
+    "2944": [
+      { "class": "Lumindice", "weight": 28 },
+      { "class": "Rocobus", "weight": 23 },
+      { "class": "Langmind", "weight": 12 },
+      { "class": "Tensorion", "weight": 10 },
+      { "class": "Pytorchic", "weight": 8 },
+      { "class": "Vueflare", "weight": 8 },
+      { "class": "Pixelbyte", "weight": 8 },
+      { "class": "Googlor", "weight": 1 },
       { "class": "Amazor", "weight": 1 },
-      { "class": "Pytorchic", "weight": 6 },
       { "class": "Microphion", "weight": 1 }
     ]
   }

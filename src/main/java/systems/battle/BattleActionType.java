@@ -5,6 +5,7 @@ package systems.battle;
  */
 public enum BattleActionType {
     ATTACK,
+    GUARD,
     BAG,
     SWITCH,
     RUN

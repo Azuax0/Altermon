@@ -1,6 +1,8 @@
 package entities.battle;
 
 import entities.AlterMonCreature;
+import entities.Type;
+import attacks.Attack;
 
 /**
  * Carries the narration + dégâts d'une attaque.
@@ -11,19 +13,34 @@ public final class AttackResult {
     private final int damage;
     private final String message;
     private final AlterMonCreature target;
+    private final Attack move;
+    private final double effectiveness;
+    private final int hpBefore;
     private boolean applied = false;
 
     public AttackResult(boolean hit, int damage, String message, AlterMonCreature target) {
+        this(hit, damage, message, target, null, 1.0);
+    }
+
+    public AttackResult(boolean hit, int damage, String message, AlterMonCreature target, Attack move, double effectiveness) {
         this.hit = hit;
-        this.damage = Math.max(0, damage);
+        this.damage = hit ? Math.max(0, damage) : 0;
         this.message = message == null ? "" : message;
         this.target = target;
+        this.move = move;
+        this.effectiveness = effectiveness;
+        this.hpBefore = target == null ? 0 : target.getCurrentHp();
     }
 
     public boolean isHit() { return hit; }
     public int getDamage() { return damage; }
     public String getMessage() { return message; }
     public AlterMonCreature getTarget() { return target; }
+    public Attack getMove() { return move; }
+    public Type getType() { return move == null ? Type.NORMAL : move.getType(); }
+    public double getEffectiveness() { return effectiveness; }
+    public int getHpBefore() { return hpBefore; }
+    public boolean isApplied() { return applied; }
 
     /** Applique les dégâts au moment voulu (ex: fin d'animation). */
     public void apply() {
@@ -37,7 +54,7 @@ public final class AttackResult {
     /** Indique si la cible tombera KO une fois les dégâts appliqués. */
     public boolean wouldKO() {
         if (target == null) return false;
-        return Math.max(0, target.getCurrentHp()) - damage <= 0;
+        return hit && hpBefore > 0 && hpBefore - damage <= 0;
     }
 
     @Override public String toString() { return message; }

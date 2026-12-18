@@ -27,6 +27,9 @@ public final class TeleportConfig {
     public static final String MAP_RENNES_AHR = "/maps/AHRheine.json";
     public static final String MAP_RENNES_CENTER = "/maps/CentreSoins.json";
     public static final String MAP_EGLISE = "/maps/EGLISE.json";
+    public static final String MAP_PORT_BOUCLE = "/maps/PortBoucle.json";
+    public static final String MAP_BOIS_MEMOIRE = "/maps/BoisMemoire.json";
+    public static final String MAP_CLAIRVAL = "/maps/Clairval.json";
 
     private static final Map<String, Map<String, TeleportDestination>> DESTINATIONS = buildDestinations();
 
@@ -72,6 +75,16 @@ public final class TeleportConfig {
         rennes.put("TP_MAISON_3", new TeleportDestination(MAP_RENNES_HOUSE_3, 4, 11, "TP_Rheine_Maison3", true));
         rennes.put("TP_EGLISE", new TeleportDestination(MAP_EGLISE, 12, 28, "TP_SORTIE_EGLISE", true));
         rennes.put("TP_RHEINE", new TeleportDestination(MAP_EGLISE, 12, 28, "TP_SORTIE_EGLISE", true));
+        rennes.put("TP_PORT_BOUCLE", new TeleportDestination(MAP_PORT_BOUCLE, 37, 14, null, false));
+
+        Map<String, TeleportDestination> port = Map.of(
+            "TP_RHEINE", new TeleportDestination(MAP_RENNES, 3, 28, null, false),
+            "TP_BOIS_MEMOIRE", new TeleportDestination(MAP_BOIS_MEMOIRE, 20, 33, null, false));
+        Map<String, TeleportDestination> woods = Map.of(
+            "TP_PORT_BOUCLE", new TeleportDestination(MAP_PORT_BOUCLE, 20, 2, null, false),
+            "TP_CLAIRVAL", new TeleportDestination(MAP_CLAIRVAL, 20, 29, null, false));
+        Map<String, TeleportDestination> clairval = Map.of(
+            "TP_BOIS_MEMOIRE", new TeleportDestination(MAP_BOIS_MEMOIRE, 20, 2, null, false));
 
         Map<String, TeleportDestination> market = new HashMap<>();
         market.put("TP_SORTIE_MARKET", new TeleportDestination(MAP_RENNES, 12, 26, "TP_MARKET", true));
@@ -108,6 +121,9 @@ public final class TeleportConfig {
         map.put(MAP_RENNES_HOUSE_1, maison1);
         map.put(MAP_RENNES_HOUSE_2, maison2);
         map.put(MAP_RENNES_HOUSE_3, maison3);
+        map.put(MAP_PORT_BOUCLE, port);
+        map.put(MAP_BOIS_MEMOIRE, woods);
+        map.put(MAP_CLAIRVAL, clairval);
         return map;
     }
 
@@ -134,6 +150,8 @@ public final class TeleportConfig {
                 );
             }
             case MAP_RENNES -> {
+                teleportLayers.putIfAbsent("TP_PORT_BOUCLE",
+                        fillRect(teleportLayers, 0, 27, 0, 30, mapWidth, mapHeight));
                 teleportLayers.putIfAbsent(
                         "TP_RETOUR_ROUTE_DU_GIT",
                         fillRect(teleportLayers, 29, 0, 30, 0, mapWidth, mapHeight)

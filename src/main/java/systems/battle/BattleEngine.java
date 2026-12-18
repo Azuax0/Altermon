@@ -5,6 +5,7 @@ import entities.AlterMonCreature;
 import entities.AlterMonCreature.ExperienceGain;
 import entities.battle.AttackResult;
 import entities.Player;
+import entities.TypeChart;
 import items.CaptureDevice;
 import items.Item;
 import items.Potion;
@@ -28,6 +29,10 @@ public final class BattleEngine {
     private final Random rng;
     private boolean freeSwitchAvailable = false;
     private final boolean trainerBattle;
+    private final List<AttackResult> pendingResults = new ArrayList<>();
+    private boolean guarding;
+    private boolean focused;
+    private int defeatedExperience;
 
     private BattlePhase phase = BattlePhase.ACTION_SELECT;
     private BattleOutcome outcome = BattleOutcome.IN_PROGRESS;
@@ -38,6 +43,10 @@ public final class BattleEngine {
 
     public BattleEngine(Player player, AlterMonCreature playerMon, AlterMonCreature enemyMon) {
         this(player, playerMon, List.of(enemyMon), false, new Random());
+    }
+
+    public BattleEngine(Player player, AlterMonCreature playerMon, AlterMonCreature enemyMon, Random rng) {
+        this(player, playerMon, List.of(enemyMon), false, rng);
     }
 
     public BattleEngine(Player player, AlterMonCreature playerMon, List<AlterMonCreature> enemyTeam) {
@@ -51,31 +60,42 @@ public final class BattleEngine {
     public BattleEngine(Player player, AlterMonCreature playerMon, List<AlterMonCreature> enemyTeam, boolean trainerBattle, Random rng) {
         this.player = player;
         this.playerMon = Objects.requireNonNull(playerMon, "playerMon");
-        this.enemyTeam = enemyTeam == null || enemyTeam.isEmpty()
-                ? List.of(Objects.requireNonNull(playerMon, "enemyMon")) // fallback
-                : new ArrayList<>(enemyTeam);
+        if (enemyTeam == null || enemyTeam.stream().noneMatch(m -> m != null && !m.isKO())) {
+            throw new IllegalArgumentException("At least one healthy enemy is required");
+        }
+        this.enemyTeam = new ArrayList<>(enemyTeam);
         this.enemyMon = firstAlive(this.enemyTeam);
         this.rng = Objects.requireNonNull(rng, "rng");
         this.trainerBattle = trainerBattle;
     }
 
     public BattleResolution start() {
-        List<BattleStep> steps = List.of(BattleStep.message("Un " + enemyMon.getName() + " apparaît !"));
+        List<BattleStep> steps = List.of(BattleStep.message(trainerBattle
+                ? "L'adversaire envoie " + enemyMon.getName() + " !"
+                : "Un " + enemyMon.getName() + " sauvage apparaît !"));
         phase = BattlePhase.ACTION_SELECT;
         outcome = BattleOutcome.IN_PROGRESS;
         return new BattleResolution(phase, outcome, steps);
     }
 
     public BattleResolution handleAction(BattleAction action) {
+        settlePreviousResults();
         if (outcome != BattleOutcome.IN_PROGRESS) {
             return new BattleResolution(phase, outcome, List.of());
         }
         Objects.requireNonNull(action, "action");
+        if (freeSwitchAvailable && action.type() != BattleActionType.SWITCH) {
+            return basicMessage("Choisis d'abord un autre Altermon !");
+        }
         return switch (action.type()) {
             case ATTACK -> resolveAttack(action.attackIndex());
+            case GUARD -> resolveGuard();
             case RUN -> attemptRun();
             case BAG -> basicMessage("Choisis un objet.");
-            case SWITCH -> switchPlayerMon((AlterMonCreature) null);
+            case SWITCH -> action.attackIndex() >= 0 && player != null
+                    && action.attackIndex() < player.getTeam().size()
+                    ? switchPlayerMon(player.getTeam().get(action.attackIndex()))
+                    : switchPlayerMon((AlterMonCreature) null);
         };
     }
 
@@ -96,7 +116,7 @@ public final class BattleEngine {
                 if (switchToNextEnemy(narration)) {
                     return new BattleResolution(BattlePhase.ACTION_SELECT, BattleOutcome.IN_PROGRESS, narration, false, enemyMon);
                 }
-                finishBattle(narration, BattleOutcome.VICTORY, enemyMon.getName() + " est KO !");
+                finishBattle(narration, BattleOutcome.VICTORY, null);
                 return finalize(narration);
             }
             List<BattleStep> enemySteps = enemyAttack();
@@ -118,7 +138,7 @@ public final class BattleEngine {
                 if (switchToNextEnemy(narration)) {
                     return new BattleResolution(BattlePhase.ACTION_SELECT, BattleOutcome.IN_PROGRESS, narration, false, enemyMon);
                 }
-                finishBattle(narration, BattleOutcome.VICTORY, enemyMon.getName() + " est KO !");
+                finishBattle(narration, BattleOutcome.VICTORY, null);
                 return finalize(narration);
             }
         }
@@ -134,14 +154,44 @@ public final class BattleEngine {
             narration.add(BattleStep.message(enemyMon.getName() + " n'a plus aucune attaque !"));
             return narration;
         }
-        Attack attack = attacks.get(rng.nextInt(attacks.size()));
+        // Prefer effective, reliable moves. Ties vary so repeated encounters stay lively.
+        double bestScore = attacks.stream().mapToDouble(this::moveScore).max().orElse(0);
+        List<Attack> best = attacks.stream().filter(a -> moveScore(a) >= bestScore - 0.001).toList();
+        Attack attack = best.get(rng.nextInt(best.size()));
         narration.add(buildAttackStep(enemyMon, playerMon, attack, false));
         return narration;
     }
 
     private BattleStep buildAttackStep(AlterMonCreature attacker, AlterMonCreature target, Attack attack, boolean fromPlayer) {
-        AttackResult res = attacker.attackDetailed(target, attack);
+        double factor = fromPlayer && focused ? 1.5 : !fromPlayer && guarding ? 0.5 : 1.0;
+        AttackResult res = attacker.attackDetailed(target, attack, rng, factor);
+        if (fromPlayer) focused = false;
+        else guarding = false;
+        pendingResults.add(res);
         return BattleStep.attack(fromPlayer, res);
+    }
+
+    private double moveScore(Attack move) {
+        return move.getPower() * (move.getAccuracy() / 100.0)
+                * TypeChart.multiplier(move.getType(), playerMon.getType());
+    }
+
+    private BattleResolution resolveGuard() {
+        guarding = true;
+        focused = true;
+        List<BattleStep> steps = new ArrayList<>();
+        steps.add(BattleStep.message(playerMon.getName()
+                + " se met en garde ! Prochain coup reçu ÷2, prochaine attaque ×1,5."));
+        List<BattleStep> reply = enemyAttack();
+        steps.addAll(reply);
+        handlePlayerKo(steps, reply);
+        return finalize(steps);
+    }
+
+    /** Allows a headless client to advance turns without an animation renderer. */
+    private void settlePreviousResults() {
+        pendingResults.forEach(AttackResult::apply);
+        pendingResults.clear();
     }
 
     private BattleResolution attemptRun() {
@@ -202,6 +252,8 @@ public final class BattleEngine {
 
     private boolean handlePlayerKo(List<BattleStep> narration, List<BattleStep> enemySteps) {
         if (!didKO(enemySteps)) return false;
+        guarding = false;
+        focused = false;
         if (playerHasAnotherMon()) {
             freeSwitchAvailable = true;
             narration.add(BattleStep.message(playerMon.getName() + " est KO ! Choisis un autre Altermon."));
@@ -219,6 +271,8 @@ public final class BattleEngine {
     }
 
     private boolean switchToNextEnemy(List<BattleStep> narration) {
+        defeatedExperience += experienceFor(enemyMon);
+        narration.add(BattleStep.message(enemyMon.getName() + " est KO !"));
         AlterMonCreature next = firstAliveAfterCurrent();
         if (next == null) return false;
         enemyMon = next;
@@ -279,7 +333,11 @@ public final class BattleEngine {
     }
 
     private int calculateExperienceReward() {
-        int enemyLevel = Math.max(1, enemyMon.getLevel());
+        return defeatedExperience > 0 ? defeatedExperience : experienceFor(enemyMon);
+    }
+
+    private int experienceFor(AlterMonCreature defeated) {
+        int enemyLevel = Math.max(1, defeated.getLevel());
         double exponent = 1.6; // croissance exponentielle en fonction du niveau ennemi
         int scaled = (int) Math.round(6 * Math.pow(enemyLevel, exponent));
         return Math.max(5, scaled);
@@ -304,17 +362,28 @@ public final class BattleEngine {
     private BattleResolution finalize(List<BattleStep> narration) {
         BattleOutcome current = outcome;
         BattlePhase targetPhase = phase;
-        return new BattleResolution(targetPhase, current, narration);
+        return new BattleResolution(targetPhase, current, narration, freeSwitchAvailable, null);
     }
 
     /** Item logic invoked directly by the UI when a bag item is chosen. */
     public BattleResolution useItem(Item item) {
+        settlePreviousResults();
         if (item == null || outcome != BattleOutcome.IN_PROGRESS) {
             return basicMessage("Aucun objet utilisable.");
         }
         if (freeSwitchAvailable) {
             return basicMessage("Choisis d'abord un autre Altermon !");
         }
+        if (item instanceof CaptureDevice && trainerBattle) {
+            return basicMessage("Tu ne peux pas capturer l'Altermon d'un dresseur !");
+        }
+        if (!(item instanceof Potion) && !(item instanceof CaptureDevice)) {
+            return basicMessage("Objet inconnu.");
+        }
+        if (item instanceof Potion && playerMon.getCurrentHp() == playerMon.getMaxHp()) {
+            return basicMessage("Les PV sont déjà au maximum : objet conservé.");
+        }
+        if (!item.consumeOne()) return basicMessage("Cet objet est épuisé.");
         List<BattleStep> narration = new ArrayList<>();
 
         if (item instanceof Potion potion) {
@@ -351,6 +420,7 @@ public final class BattleEngine {
     }
 
     public BattleResolution switchPlayerMon(AlterMonCreature newMon) {
+        settlePreviousResults();
         if (outcome != BattleOutcome.IN_PROGRESS) {
             return new BattleResolution(phase, outcome, List.of());
         }
@@ -363,6 +433,9 @@ public final class BattleEngine {
                     .filter(m -> m != null && m != playerMon && !m.isKO())
                     .findFirst().orElse(null);
         }
+        if (!player.getTeam().contains(target)) {
+            return basicMessage("Cet Altermon ne fait pas partie de ton équipe.");
+        }
         if (target == null) {
             return basicMessage("Aucun Altermon valide pour le switch.");
         }
@@ -374,6 +447,8 @@ public final class BattleEngine {
         }
 
         playerMon = target;
+        guarding = false;
+        focused = false;
         List<BattleStep> narration = new ArrayList<>();
         narration.add(BattleStep.message("Tu envoies " + target.getName() + " !"));
 
@@ -404,4 +479,8 @@ public final class BattleEngine {
     public AlterMonCreature getEnemyMon() {
         return enemyMon;
     }
+
+    public AlterMonCreature getPlayerMon() { return playerMon; }
+    public boolean isFocused() { return focused; }
+    public boolean isGuarding() { return guarding; }
 }

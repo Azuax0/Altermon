@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Cartographe Lise", "map": "/maps/Rheine.json", "x": 13, "y": 29,
+    "sprite": "/images/pnj/mum_down_0.png", "aggressive": false,
+    "dialogues": [
+      "Depuis que Nox a fermé les archives de Clairval, les Altermons suivent des lueurs que personne ne comprend. Ce sont les Échos de notre histoire.",
+      "J'ai retrouvé trois traces : dans les marées du port, les racines du bois et les pierres des archives. Chaque gardien conserve un fragment.",
+      "Prends le pont à l'ouest, juste derrière moi : il mène à Port Boucle. Mira t'attend sur la jetée, au sud. Ton carnet, avec J, gardera notre itinéraire."
+    ]
+  },
+  {
+    "name": "Mira", "map": "/maps/PortBoucle.json", "x": 19, "y": 24,
+    "sprite": "/images/pnj/water_opponent_front.png", "aggressive": false,
+    "dialogues": [
+      "Lise t'envoie ? J'entends les Coralune chanter à chaque marée. Ils nous rappellent les routes que nos anciens empruntaient.",
+      "Nox pense protéger ces souvenirs en les enfermant. Moi, je veux les rendre à ceux qui vivent ici.",
+      "L'Écho des Marées t'accompagnera si tu sais écouter tes partenaires. Prépare ton équipe : voici notre défi !"
+    ],
+    "team": [
+      {"name": "Coralune", "type": "EAU", "level": 9, "maxHp": 60},
+      {"name": "Voltige", "type": "ELECTRIQUE", "level": 9, "maxHp": 55}
+    ]
+  },
+  {
+    "name": "Soigneuse Marine", "map": "/maps/PortBoucle.json", "x": 10, "y": 12,
+    "sprite": "/images/pnj/mum_down_0.png", "dialogues": ["Pose tes affaires. La maison des marées accueille tous les voyageurs !"]
+  },
+  {
+    "name": "Marchande Ada", "map": "/maps/PortBoucle.json", "x": 29, "y": 12,
+    "sprite": "/images/pnj/Merchant.png", "bag": ["gitball", "cafe"],
+    "dialogues": ["La réserve du port ravitaille les voyageurs. Prends de quoi explorer le bois !"]
+  },
+  {
+    "name": "Pêcheur Basile", "map": "/maps/PortBoucle.json", "x": 14, "y": 20,
+    "sprite": "/images/pnj/Opponent_1.png", "dialogues": [
+      "Autrefois, les lumières du bois guidaient nos bateaux. Maintenant, elles s'égarent jusque dans les hautes herbes.",
+      "Les Coralune aiment la côte. Dans l'herbe près des maisons, tu pourrais aussi croiser un Voltige. Le sentier du nord mène au Bois de la Mémoire."
+    ]
+  },
+  {
+    "name": "Elio", "map": "/maps/BoisMemoire.json", "x": 32, "y": 8,
+    "sprite": "/images/pnj/grass_opponent_front.png", "aggressive": false,
+    "dialogues": [
+      "L'Écho des Marées… Alors Mira t'a fait confiance. Écoute : les Sylvram répondent à son chant jusque sous les racines.",
+      "Nox a perdu son ancien compagnon en voulant réveiller les archives. Depuis, il redoute que quelqu'un recommence.",
+      "Je garde l'Écho des Racines, la mémoire de ceux qui prennent soin des autres. Montre-moi que ton équipe peut se soutenir !"
+    ],
+    "team": [
+      {"name": "Sylvram", "type": "PLANTE", "level": 12, "maxHp": 70},
+      {"name": "Pyrolink", "type": "FEU", "level": 12, "maxHp": 70}
+    ]
+  },
+  {
+    "name": "Garde Iris", "map": "/maps/BoisMemoire.json", "x": 7, "y": 24,
+    "sprite": "/images/pnj/fire_opponent_front.png", "dialogues": [
+      "Elio veille dans la clairière au nord-est. Le sentier principal remonte jusqu'à Clairval.",
+      "En combat, utilise Garde pour amortir le prochain coup, puis riposte avec une attaque renforcée. Les créatures du bois frappent fort !"
+    ]
+  },
+  {
+    "name": "Archiviste Nox", "map": "/maps/Clairval.json", "x": 20, "y": 9,
+    "sprite": "/images/pnj/pr_antoine.png", "aggressive": false,
+    "dialogues": [
+      "Tu as réuni les marées et les racines. J'avais oublié ce chant… Il me rappelle mon premier compagnon.",
+      "J'ai fermé les archives par peur de perdre encore quelqu'un. Mais en gardant les souvenirs pour moi, j'ai privé toute la région de son histoire.",
+      "L'Écho des Pierres est ici. Un dernier défi : apprenons ensemble à faire confiance à ceux qui nous accompagnent."
+    ],
+    "team": [
+      {"name": "Rocobus", "type": "NORMAL", "level": 14, "maxHp": 85},
+      {"name": "Lumindice", "type": "PSY", "level": 15, "maxHp": 75},
+      {"name": "Coralune", "type": "EAU", "level": 15, "maxHp": 85}
+    ]
+  },
+  {
+    "name": "Soigneur Lucien", "map": "/maps/Clairval.json", "x": 9, "y": 18,
+    "sprite": "/images/pnj/water_opponent_front.png", "dialogues": ["Bienvenue à Clairval. Tes compagnons méritent une pause avant les archives."]
+  },
+  {
+    "name": "Marchand Sol", "map": "/maps/Clairval.json", "x": 30, "y": 18,
+    "sprite": "/images/pnj/Merchant.png", "bag": ["gitball", "cafe"],
+    "dialogues": ["Quelques provisions pour la dernière étape ? Le village t'encourage !"]
+  },
+  {
+    "name": "Relieuse Maëlle", "map": "/maps/Clairval.json", "x": 25, "y": 20,
+    "sprite": "/images/pnj/mum_down_0.png", "dialogues": [
+      "Je répare les livres que les habitants m'apportent. Il leur manque toujours les mêmes pages : celles que Nox conserve dans ses archives.",
+      "Les Lumindice éclairent encore nos jardins à la tombée du jour. Je crois qu'ils attendent, eux aussi, la suite de l'histoire."
+    ]
+  }
+]

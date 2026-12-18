@@ -45,32 +45,30 @@ public class AlterMonCreature {
         if (a != null && mutableAttacks().size() < 4) mutableAttacks().add(a);
     }
 
-    /** Detailed result: hit/miss, damage, and a message ("attaque ratée" si miss). */
-    public AttackResult attackDetailed(AlterMonCreature target, Attack move){
-        if (target==null || move==null) {
-            return new AttackResult(false, 0, "Action impossible.", target);
+    /** Damage stays deferred until the animation applies its result. */
+    public AttackResult attackDetailed(AlterMonCreature target, Attack move) {
+        return attackDetailed(target, move, rng(), 1.0);
+    }
+
+    /** Shared deterministic battle calculation; the multiplier supports guard/focus. */
+    public AttackResult attackDetailed(AlterMonCreature target, Attack move, Random random, double damageMultiplier) {
+        if (target == null || move == null || isKO()) {
+            return new AttackResult(false, 0, "Action impossible.", target, move, 1.0);
         }
-
-        // Accuracy (0..100) — tirage 0..99 : si roll >= accuracy => miss
-        int roll = rng().nextInt(100);
-        if (roll >= move.getAccuracy()) {
-            String msg = name + " utilise " + move.getName() + "… mais l'attaque a raté !";
-            return new AttackResult(false, 0, msg, target);
+        double effectiveness = TypeChart.multiplier(move.getType(), target.type);
+        if (random.nextInt(100) >= move.getAccuracy()) {
+            return new AttackResult(false, 0,
+                    name + " utilise " + move.getName() + "… mais l'attaque a raté !",
+                    target, move, effectiveness);
         }
-
-        // Dégâts avec multiplicateur de type
-        double mult = TypeChart.multiplier(move.getType(), target.type);
-        int dmg = Math.max(0, (int)Math.round(move.getPower() * (this.level/10.0) * mult));
-
-        String eff;
-        if (mult >= 1.99) eff = "C'est ultra efficace !";
-        else if (mult > 1.0) eff = "C'est efficace !";
-        else if (mult > 1.20) eff = "C'est super efficace !";
-        else if (mult < 1.0) eff = "Ce n'est pas très efficace…";
-        else eff = "";
-
-        String msg = name + " utilise " + move.getName() + " -> " + dmg + " dégâts. " + eff;
-        return new AttackResult(true, dmg, msg.trim(), target);
+        int damage = Math.max(0, (int) Math.round(move.getPower() * (level / 10.0)
+                * effectiveness * Math.max(0, damageMultiplier)));
+        if (move.getPower() > 0 && damageMultiplier > 0) damage = Math.max(1, damage);
+        String efficiency = effectiveness >= 1.99 ? " Ultra efficace !"
+                : effectiveness > 1.0 ? " Super efficace !"
+                : effectiveness < 1.0 ? " Peu efficace…" : "";
+        String message = name + " utilise " + move.getName() + " : " + damage + " dégâts." + efficiency;
+        return new AttackResult(true, damage, message, target, move, effectiveness);
     }
     public void setCurrentHp(int value) {
         int v = Math.max(0, Math.min(value, getMaxHp()));
