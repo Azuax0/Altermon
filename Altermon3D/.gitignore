@@ -1,0 +1,9 @@
+.godot/
+tools/godot/
+tools/blender-*/
+tools/gut-source/
+tools/*.zip
+tools/*.exe
+art/blender/*.blend1
+artifacts/*.log
+*.tmp

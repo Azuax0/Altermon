@@ -1,0 +1,23 @@
+[
+  {
+    "model": "reactix",
+    "height_m": 1.5,
+    "mesh_count": 46,
+    "pivot": "ground",
+    "front": "Blender -Y, glTF +Z"
+  },
+  {
+    "model": "dockeroots",
+    "height_m": 1.1,
+    "mesh_count": 61,
+    "pivot": "ground",
+    "front": "Blender -Y, glTF +Z"
+  },
+  {
+    "model": "explorer",
+    "height_m": 1.8,
+    "mesh_count": 41,
+    "pivot": "ground",
+    "front": "Blender -Y, glTF +Z"
+  }
+]
